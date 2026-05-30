@@ -1,3 +1,8 @@
+# This is my dev branch on fork of GitGraph which is also a fork of original Gitgraph
+
+    Added diff functionality to create patches
+
+# Original Repo Nodes:
 # Git Graph extension for Visual Studio Code
 
 Fork of mhutchie's Git Graph with further improvements.
