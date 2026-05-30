@@ -88,7 +88,7 @@ export default [
 					'allowSingleLine': true
 				}
 			],
-			'comma-dangle': 'warn',
+			'comma-dangle': 'off',
 			'comma-spacing': 'warn',
 			'comma-style': 'warn',
 			'dot-location': [
@@ -144,8 +144,7 @@ export default [
 				}
 			],
 			'quotes': [
-				'warn',
-				'single'
+				'off'
 			],
 			'rest-spread-spacing': 'warn',
 			'semi': 'warn',
