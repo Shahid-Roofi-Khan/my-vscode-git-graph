@@ -95,13 +95,7 @@ export default [
       "eol-last": "warn",
       eqeqeq: "warn",
       "func-call-spacing": "warn",
-      indent: [
-        "warn",
-        "tab",
-        {
-          SwitchCase: 1,
-        },
-      ],
+      indent: "off",
       "key-spacing": "warn",
       "linebreak-style": ["warn", "windows"],
       "new-cap": "warn",

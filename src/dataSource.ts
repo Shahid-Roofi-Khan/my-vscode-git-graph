@@ -7,7 +7,7 @@ import { AskpassEnvironment, AskpassManager } from './askpass/askpassManager';
 import { getConfig } from './config';
 import { Logger } from './logger';
 import { ActionedUser, CommitOrdering, DateType, DeepWriteable, ErrorInfo, ErrorInfoExtensionPrefix, GitCommit, GitCommitDetails, GitCommitStash, GitConfigLocation, GitFileChange, GitFileStatus, GitPushBranchMode, GitRepoConfig, GitRepoConfigBranches, GitResetMode, GitSignature, GitSignatureStatus, GitStash, GitTagDetails, MergeActionOn, RebaseActionOn, SquashMessageFormat, TagType, Writeable } from './types';
-import { GitExecutable, GitVersionRequirement, UNABLE_TO_FIND_GIT_MSG, UNCOMMITTED, abbrevCommit, constructIncompatibleGitVersionMessage, doesVersionMeetRequirement, getPathFromStr, getPathFromUri, openGitTerminal, pathWithTrailingSlash, realpath, resolveSpawnOutput, showErrorMessage } from './utils';
+import { GitExecutable, GitVersionRequirement, UNABLE_TO_FIND_GIT_MSG, UNCOMMITTED, abbrevCommit, constructIncompatibleGitVersionMessage, doesVersionMeetRequirement, getPathFromStr, getPathFromUri, openGitTerminal, pathWithTrailingSlash, realpath, resolveSpawnOutput, showErrorMessage, showInformationMessage } from './utils';
 import { Disposable } from './utils/disposable';
 import { Event } from './utils/event';
 
@@ -1507,6 +1507,52 @@ export class DataSource extends Disposable {
 					openGitTerminal(repo, this.gitExecutable.path, args.join(' '), 'Open External Directory Diff');
 				}
 				setTimeout(() => resolve(null), 1500);
+			}
+		});
+	}
+
+	/**
+	 * Export the diff between two commits as a patch file.
+	 * @param repo The path of the repository.
+	 * @param fromHash The commit hash the diff is from.
+	 * @param toHash The commit hash the diff is to.
+	 * @returns The ErrorInfo from the executed command.
+	 */
+	public exportPatch(repo: string, fromHash: string, toHash: string) {
+		return new Promise<ErrorInfo>(async (resolve) => {
+			if (this.gitExecutable === null) {
+				resolve(UNABLE_TO_FIND_GIT_MSG);
+			} else {
+				try {
+					const args = ['diff'];
+					if (fromHash === toHash) {
+						if (toHash === UNCOMMITTED) {
+							// Export working directory changes
+						} else {
+							args.push(toHash + '^..' + toHash);
+						}
+					} else {
+						if (toHash === UNCOMMITTED) {
+							args.push(fromHash);
+						} else {
+							args.push(fromHash + '..' + toHash);
+						}
+					}
+
+					const patchContent = await this.spawnGit(args, repo, (stdout) => stdout);
+					const timestamp = new Date().toISOString().replace(/[:.]/g, '-').split('T')[0] + '_' + new Date().getTime().toString().slice(-6);
+					const fileName = `changes_${timestamp}.patch`;
+					const filePath = path.join(repo, fileName);
+
+					fs.writeFileSync(filePath, patchContent);
+					this.logger.log(`Patch file exported to ${filePath}`);
+					showInformationMessage(`Patch exported to ${fileName}`);
+					resolve(null);
+				} catch (error) {
+					const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+					this.logger.logError(errorMessage);
+					resolve(errorMessage);
+				}
 			}
 		});
 	}

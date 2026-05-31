@@ -382,6 +382,12 @@ export abstract class BaseGitGraphView extends Disposable {
 					error: await this.repoManager.exportRepoConfig(msg.repo)
 				});
 				break;
+			case 'exportPatch':
+				this.sendMessage({
+					command: 'exportPatch',
+					error: await this.dataSource.exportPatch(msg.repo, msg.fromHash, msg.toHash)
+				});
+				break;
 			case 'fetch':
 				this.sendMessage({
 					command: 'fetch',

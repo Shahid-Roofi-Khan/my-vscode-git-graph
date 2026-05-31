@@ -5222,10 +5222,13 @@ class GitGraphView {
 				"</div>"
 				: "") +
 			(externalDiffPossible
-				? '<div id="cdvExternalDiff" class="cdvControlBtn">' +
+				? '<div id="cdvExternalDiff" class="cdvControlBtn" title="Open External Diff">' +
 				SVG_ICONS.linkExternal +
 				"</div>"
 				: "") +
+			'<div id="cdvExportPatch" class="cdvControlBtn" title="Export as Patch">' +
+			SVG_ICONS.linkExternal +
+			"</div>" +
 			'</div><div class="cdvHeightResize"></div>';
 
 		elem.innerHTML = isDocked
@@ -5429,6 +5432,26 @@ class GitGraphView {
 							"Opening External Directory Diff",
 						);
 					});
+			}
+
+			const exportPatchBtn = document.getElementById("cdvExportPatch");
+			if (exportPatchBtn !== null) {
+				exportPatchBtn.addEventListener("click", () => {
+					const expandedCommit = this.expandedCommit;
+					if (expandedCommit === null) return;
+					const commitOrder = this.getCommitOrder(
+						expandedCommit.commitHash,
+						expandedCommit.compareWithHash === null
+							? expandedCommit.commitHash
+							: expandedCommit.compareWithHash,
+					);
+					sendMessage({
+						command: "exportPatch",
+						repo: this.currentRepo,
+						fromHash: commitOrder.from,
+						toHash: commitOrder.to,
+					});
+				});
 			}
 		}
 	}

@@ -908,6 +908,15 @@ export interface ResponseExportRepoConfig extends ResponseWithErrorInfo {
 	readonly command: 'exportRepoConfig';
 }
 
+export interface RequestExportPatch extends RepoRequest {
+	readonly command: 'exportPatch';
+	readonly fromHash: string;
+	readonly toHash: string;
+}
+export interface ResponseExportPatch extends ResponseWithErrorInfo {
+	readonly command: 'exportPatch';
+}
+
 export interface RequestFetch extends RepoRequest {
 	readonly command: 'fetch';
 	readonly name: string | null; // null => Fetch all remotes
@@ -1342,6 +1351,7 @@ export type RequestMessage =
 	| RequestEditRemote
 	| RequestEditUserDetails
 	| RequestEndCodeReview
+	| RequestExportPatch
 	| RequestExportRepoConfig
 	| RequestFetch
 	| RequestFetchAvatar
@@ -1409,6 +1419,7 @@ export type ResponseMessage =
 	| ResponseEditCommitMessage
 	| ResponseEditRemote
 	| ResponseEditUserDetails
+	| ResponseExportPatch
 	| ResponseExportRepoConfig
 	| ResponseFetch
 	| ResponseFetchAvatar
